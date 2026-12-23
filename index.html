@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HACHIHI AIR — Truyền file & Chat nội bộ qua mạng LAN</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3fa;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --border: #e2e8f0;
+      --hero-bg: linear-gradient(135deg, #0f172a 0%, #172554 55%, #1d4ed8 100%);
+      --hero-text: #ffffff;
+      --hero-sub: #dbeafe;
+      --hero-badge-bg: rgba(255, 255, 255, 0.14);
+      --hero-badge-text: #e0f2fe;
+      --btn-sec-bg: rgba(255, 255, 255, 0.12);
+      --btn-sec-hover: rgba(255, 255, 255, 0.2);
+      --btn-sec-border: rgba(255, 255, 255, 0.28);
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --warning-text: #92400e;
+      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --border: #1e293b;
+      --hero-bg: linear-gradient(135deg, #090d16 0%, #0f172a 55%, #1e3a8a 100%);
+      --hero-text: #f8fafc;
+      --hero-sub: #cbd5e1;
+      --hero-badge-bg: rgba(148, 163, 184, 0.14);
+      --hero-badge-text: #e2e8f0;
+      --btn-sec-bg: rgba(255, 255, 255, 0.08);
+      --btn-sec-hover: rgba(255, 255, 255, 0.16);
+      --btn-sec-border: rgba(255, 255, 255, 0.2);
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.35);
+      --warning-text: #fcd34d;
+      --shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 100%;
+      padding: clamp(12px, 2.5vw, 24px);
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: clamp(12px, 2.5vw, 18px);
+    }
+
+    .brand-tag {
+      font-size: clamp(12px, 1.8vw, 13.5px);
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      border-radius: clamp(16px, 2.5vw, 22px);
+      padding: clamp(24px, 4.5vw, 40px) clamp(20px, 4vw, 36px);
+      box-shadow: var(--shadow);
+      margin-bottom: clamp(20px, 3.2vw, 32px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      font-size: clamp(11.5px, 1.6vw, 12px);
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--hero-badge-bg);
+      color: var(--hero-badge-text);
+    }
+
+    .hero h1 {
+      font-size: clamp(25px, 4.2vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--hero-sub);
+      font-size: clamp(14px, 2.1vw, 16px);
+      max-width: 660px;
+      margin-bottom: 24px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: clamp(13.5px, 1.9vw, 14.5px);
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-download {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-download:hover {
+      transform: translateY(-2px);
+      background: #f8fafc;
+    }
+
+    .btn-feedback {
+      background: var(--btn-sec-bg);
+      color: var(--hero-text);
+      border: 1px solid var(--btn-sec-border);
+    }
+
+    .btn-feedback:hover {
+      background: var(--btn-sec-hover);
+      transform: translateY(-2px);
+    }
+
+    .hero-meta {
+      width: 100%;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--hero-sub);
+      opacity: 0.9;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: clamp(20px, 3.2vw, 32px);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: clamp(17.5px, 2.5vw, 19.5px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .grid-auto-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: clamp(12px, 2vw, 16px);
+    }
+
+    .grid-auto-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: clamp(12px, 2vw, 16px);
+    }
+
+    .grid-auto-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: clamp(10px, 1.8vw, 14px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(16px, 2.5vw, 20px);
+      box-shadow: var(--shadow);
+      min-width: 0;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-accent {
+      border-top: 3px solid var(--primary);
+    }
+
+    .card h3 {
+      font-size: clamp(14.5px, 2vw, 15.5px);
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: clamp(13px, 1.8vw, 14px);
+      color: var(--text-muted);
+      overflow-wrap: break-word;
+    }
+
+    .code-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .notice {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      border-radius: var(--radius);
+      padding: clamp(14px, 2.2vw, 18px) clamp(16px, 2.5vw, 20px);
+      font-size: clamp(13px, 1.8vw, 13.8px);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: clamp(16px, 2.5vw, 24px);
+    }
+
+    .feedback-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(16px, 2.5vw, 20px) clamp(18px, 3vw, 24px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .feedback-bar h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .feedback-bar p {
+      font-size: 13.8px;
+      color: var(--text-muted);
+    }
+
+    .btn-outline {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid transparent;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: clamp(20px, 3.5vw, 32px);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 520px) {
+      .btn {
+        width: 100%;
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="appRoot">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="brand-tag">
+        <span class="dot"></span>
+        Tài nguyên miễn phí cho mạng nội bộ
+      </div>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Đổi giao diện sáng tối">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+    </div>
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">⚡ Mạng LAN / Wi-Fi</span>
+        <span class="badge">🔒 Không cần Internet</span>
+        <span class="badge">🎁 Miễn phí nội bộ</span>
+      </div>
+      <h1>HACHIHI AIR</h1>
+      <p>
+        Truyền file, hình ảnh, văn bản và liên kết nhanh giữa máy tính Windows và điện thoại trong cùng mạng nội bộ — gọn nhẹ, không phụ thuộc mạng ngoài.
+      </p>
+      <div class="actions">
+        <a href="https://github.com/haihoanggmail/ShareLan/releases/latest/download/Hch_share.exe" class="btn btn-download">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Tải Hch_share.exe
+        </a>
+        <a href="https://forms.gle/BnA1hT66YX1nt6TU8" target="_blank" rel="noopener noreferrer" class="btn btn-feedback">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Gửi phản hồi
+        </a>
+        <div class="hero-meta">Bản 1.0.0-rc1 • Dành cho PC Windows &amp; trình duyệt điện thoại cùng mạng LAN</div>
+      </div>
+    </header>
+
+    <!-- MỤC ĐÍCH & NHU CẦU -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-icon">🎯</span>
+        <h2 class="section-title">Phù hợp cho nhu cầu nào?</h2>
+      </div>
+      <div class="grid-auto-2">
+        <div class="card card-accent">
+          <h3>Văn phòng, Kỹ thuật &amp; Vận hành</h3>
+          <p>Chuyển nhanh ảnh chụp thực tế, ảnh màn hình, tài liệu, link hoặc ghi chú ngắn giữa điện thoại và PC cùng mạng nội bộ mà không cần gửi qua ứng dụng trung gian.</p>
+        </div>
+        <div class="card card-accent">
+          <h3>Làm việc theo Mã công việc / Đơn hàng</h3>
+          <p>Nhập mã hồ sơ (ví dụ <span class="code-pill">BH-2026-0012</span>) khi gửi từ điện thoại để hệ thống tự gom file vào đúng thư mục công việc trên máy tính.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TÍNH NĂNG NỔI BẬT -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-icon">✨</span>
+        <h2 class="section-title">Tính năng nổi bật</h2>
+      </div>
+      <div class="grid-auto-3">
+        <div class="card">
+          <h3>🚀 Hoạt động trong mạng LAN</h3>
+          <p>Dữ liệu đi trực tiếp trong mạng nội bộ, không phụ thuộc Internet hay tài khoản đám mây.</p>
+        </div>
+        <div class="card">
+          <h3>📦 Truyền file &amp; tự nối tiếp</h3>
+          <p>Tải stream nhẹ RAM, xem trực tiếp ảnh/video và tự gửi tiếp phần còn dang dở nếu rớt Wi-Fi.</p>
+        </div>
+        <div class="card">
+          <h3>🗂️ Phân loại &amp; chống trùng</h3>
+          <p>Tự chia thư mục theo loại file, gom theo mã công việc và phát hiện file trùng nội dung.</p>
+        </div>
+        <div class="card">
+          <h3>💬 Văn bản &amp; liên kết nhanh</h3>
+          <p>Gửi đoạn text hoặc link giữa PC và điện thoại, có sẵn nút sao chép và mở link tiện lợi.</p>
+        </div>
+        <div class="card">
+          <h3>📄 Ghép ảnh thành PDF</h3>
+          <p>Chọn các ảnh đã nhận trên máy tính để ghép thành file PDF nhiều trang (tự xoay đúng chiều).</p>
+        </div>
+        <div class="card">
+          <h3>🛡️ Quản lý &amp; Chẩn đoán</h3>
+          <p>Duyệt/thu hồi quyền thiết bị nhanh chóng; có tab <strong>Chẩn đoán</strong> hỗ trợ kiểm tra IP LAN và Firewall.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HƯỚNG DẪN SỬ DỤNG -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-icon">🧭</span>
+        <h2 class="section-title">Hướng dẫn sử dụng nhanh</h2>
+      </div>
+      <div class="grid-auto-4">
+        <div class="card">
+          <div class="step-badge">1</div>
+          <h3>Tải &amp; mở trên PC</h3>
+          <p>Tải <strong>Hch_share.exe</strong> và mở trên máy tính Windows đang kết nối mạng LAN/Wi-Fi nội bộ.</p>
+        </div>
+        <div class="card">
+          <div class="step-badge">2</div>
+          <h3>Kết nối điện thoại</h3>
+          <p>Dùng điện thoại (cùng mạng) quét mã QR hoặc mở địa chỉ trên PC rồi bấm <strong>Cho phép</strong>.</p>
+        </div>
+        <div class="card">
+          <div class="step-badge">3</div>
+          <h3>Gửi file &amp; text</h3>
+          <p>Kéo thả file, nhập mã công việc (nếu cần) hoặc gửi nhanh văn bản/link giữa hai máy.</p>
+        </div>
+        <div class="card">
+          <div class="step-badge">4</div>
+          <h3>Kiểm tra kết nối</h3>
+          <p>Nếu gặp khó khăn khi kết nối, mở tab <strong>Chẩn đoán</strong> trên PC để kiểm tra IP và Firewall.</p>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- PHẢN HỒI -->
+    <div class="feedback-bar">
+      <div>
+        <h3>Góp ý &amp; báo lỗi sử dụng</h3>
+        <p>Thấy bất tiện, gặp lỗi khi dùng thực tế hoặc cần thêm tính năng? Gửi form để đội ngũ cập nhật.</p>
+      </div>
+      <a href="https://forms.gle/BnA1hT66YX1nt6TU8" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+        Mở form phản hồi →
+      </a>
+    </div>
+
+    <footer>
+      HACHIHI AIR • Trang giới thiệu &amp; tải miễn phí nội bộ
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const icon = document.getElementById("themeIcon");
+      const label = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+          icon.textContent = "☀️";
+          label.textContent = "Light mode";
+        } else {
+          icon.textContent = "🌙";
+          label.textContent = "Dark mode";
+        }
+        try {
+          localStorage.setItem("hachihi_theme", theme);
+        } catch (e) {}
+      }
+
+      let saved = null;
+      try {
+        saved = localStorage.getItem("hachihi_theme");
+      } catch (e) {}
+
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(saved || (prefersDark ? "dark" : "light"));
+
+      toggle.addEventListener("click", function () {
+        const current = root.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      function postHeight() {
+        try {
+          const h = document.documentElement.scrollHeight || document.body.scrollHeight;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "hachihiEmbedHeight", height: h }, "*");
+          }
+        } catch (e) {}
+      }
+
+      window.addEventListener("load", postHeight);
+      window.addEventListener("resize", postHeight);
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(postHeight);
+        ro.observe(document.body);
+      }
+    })();
+  </script>
+</body>
+</html>
